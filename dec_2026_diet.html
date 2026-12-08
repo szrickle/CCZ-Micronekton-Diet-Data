@@ -1,0 +1,2790 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.19">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="SZR">
+
+<title>12/1/26 Diet Data</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="dec_2026_diet_files/libs/clipboard/clipboard.min.js"></script>
+<script src="dec_2026_diet_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="dec_2026_diet_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="dec_2026_diet_files/libs/quarto-html/popper.min.js"></script>
+<script src="dec_2026_diet_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="dec_2026_diet_files/libs/quarto-html/anchor.min.js"></script>
+<link href="dec_2026_diet_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="dec_2026_diet_files/libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="dec_2026_diet_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="dec_2026_diet_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="dec_2026_diet_files/libs/bootstrap/bootstrap-917079515d91bccb85b543faf8aa8bb6.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="dec_2026_diet_files/libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="dec_2026_diet_files/libs/lightable-0.0.1/lightable.css" rel="stylesheet">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">12/1/26 Diet Data</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>SZR </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="data-and-cleaning" class="level1">
+<h1>Data and cleaning</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>total_diet <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="fu">here</span>(<span class="st">"data"</span>, <span class="st">"Morpho DIET DATA(DIET DATA).csv"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  clean_names <span class="sc">%&gt;%</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="fu">where</span>(<span class="sc">~</span> <span class="fu">any</span>(<span class="sc">!</span><span class="fu">is.na</span>(.)))) <span class="sc">%&gt;%</span> <span class="do">## removing empty columns</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(exclude) <span class="sc">|</span> <span class="fu">tolower</span>(exclude) <span class="sc">!=</span> <span class="st">"y"</span>) <span class="sc">%&gt;%</span> <span class="co"># excluding data from exclude column</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">number =</span> <span class="fu">sub</span>(<span class="st">"[A-Za-z]+$"</span>, <span class="st">""</span>, ssid),</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">letter =</span> <span class="fu">sub</span>(<span class="st">"^[0-9]+"</span>, <span class="st">""</span>, ssid)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> <span class="do">## separating number and letter from ssid</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>   <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.character), <span class="sc">~</span> <span class="fu">tolower</span>(<span class="fu">gsub</span>(<span class="st">"</span><span class="sc">\\</span><span class="st">?"</span>, <span class="st">""</span>, .)))) <span class="sc">%&gt;%</span> <span class="do">## making everything lowercase</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>   <span class="fu">mutate</span>(<span class="at">predator =</span> stringr<span class="sc">::</span><span class="fu">str_to_sentence</span>(predator)) <span class="sc">%&gt;%</span> <span class="do">## capitalizing predator names</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ssid, number, letter, cruise_id, collection_date, collection_time, site, net, predator, sl_mm, full_stomach_g, empty_stomach_g, prey_mass_g, prey_type, count, empty, exclude, notes) <span class="do">## reordering columns</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="total-n" class="level1">
+<h1>Total N</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>predator_counts <span class="ot">&lt;-</span> total_diet <span class="sc">%&gt;%</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(predator) <span class="sc">%&gt;%</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_dissected =</span> <span class="fu">n_distinct</span>(number, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">n_empty =</span> <span class="fu">n_distinct</span>(number[<span class="fu">which</span>(empty <span class="sc">==</span> <span class="st">"y"</span>)], <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">percent_empty =</span> <span class="fu">round</span>(n_empty <span class="sc">/</span> n_dissected <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="sc">-</span>n_empty)</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>predator_table <span class="ot">&lt;-</span> predator_counts <span class="sc">%&gt;%</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(predator, n_dissected, percent_empty) <span class="sc">%&gt;%</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">"html"</span>,</span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Predator"</span>, <span class="st">"Total N"</span>, <span class="st">"% Empty"</span>),</span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Predator Stomach Content Summary"</span>,</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"c"</span>, <span class="st">"c"</span>),</span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">2</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">bootstrap_options =</span> <span class="cn">NULL</span>,</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">full_width =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"center"</span>,</span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">font_size =</span> <span class="dv">16</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">1</span>, <span class="at">width =</span> <span class="st">"6cm"</span>, <span class="at">italic =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">2</span>, <span class="at">width =</span> <span class="st">"3cm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">3</span>, <span class="at">width =</span> <span class="st">"3cm"</span>)</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>predator_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Predator Stomach Content Summary</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: left; font-weight: bold;">Predator</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Total N</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">% Empty</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left; width: 6cm; font-style: italic;">Argyropelecus lychnus</td>
+<td style="text-align: center; width: 3cm;">41</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 6cm; font-style: italic;">Bathylagoides nigrigenys</td>
+<td style="text-align: center; width: 3cm;">76</td>
+<td style="text-align: center; width: 3cm;">23.68</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 6cm; font-style: italic;">Diaphus pacificus</td>
+<td style="text-align: center; width: 3cm;">100</td>
+<td style="text-align: center; width: 3cm;">6.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 6cm; font-style: italic;">Diogenichthys laternatus</td>
+<td style="text-align: center; width: 3cm;">97</td>
+<td style="text-align: center; width: 3cm;">11.34</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 6cm; font-style: italic;">Idiacanthus antrostomus</td>
+<td style="text-align: center; width: 3cm;">14</td>
+<td style="text-align: center; width: 3cm;">57.14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 6cm; font-style: italic;">Lampanyctus parvicauda</td>
+<td style="text-align: center; width: 3cm;">56</td>
+<td style="text-align: center; width: 3cm;">33.93</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 6cm; font-style: italic;">Scopelengys tristis</td>
+<td style="text-align: center; width: 3cm;">38</td>
+<td style="text-align: center; width: 3cm;">76.32</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 6cm; font-style: italic;">Scopeloberyx malayanus</td>
+<td style="text-align: center; width: 3cm;">48</td>
+<td style="text-align: center; width: 3cm;">2.08</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 6cm; font-style: italic;">Scopelogadus bispinosus</td>
+<td style="text-align: center; width: 3cm;">100</td>
+<td style="text-align: center; width: 3cm;">28.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 6cm; font-style: italic;">Vinciguerria lucetia</td>
+<td style="text-align: center; width: 3cm;">92</td>
+<td style="text-align: center; width: 3cm;">60.87</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="total-diet-summary" class="level1">
+<h1>Total diet summary</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>prey_counts <span class="ot">&lt;-</span> total_diet <span class="sc">%&gt;%</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(count)) <span class="sc">%&gt;%</span> <span class="do">## removing missing counts</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(predator, prey_type) <span class="sc">%&gt;%</span> <span class="do">## rouping via predator and prey type</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">total_count =</span> <span class="fu">sum</span>(count, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>`summarise()` has regrouped the output.
+ℹ Summaries were computed grouped by predator and prey_type.
+ℹ Output is grouped by predator.
+ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+ℹ Use `summarise(.by = c(predator, prey_type))` for per-operation grouping
+  (`?dplyr::dplyr_by`) instead.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>prey_order <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"oncaeid"</span>, <span class="st">"corycaeid"</span>, <span class="st">"cyclopoid"</span>, <span class="st">"sapphrinid"</span>,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">"pleuromamma"</span>, <span class="st">"candacia"</span>, <span class="st">"eucalanus"</span>, <span class="st">"calanoid"</span>, <span class="st">"harpacticoid"</span>, <span class="st">"copepod"</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                <span class="st">"ostracod"</span>, </span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>                <span class="st">"physocephalata"</span>, <span class="st">"hyperiid"</span>, <span class="st">"amphipod"</span>, </span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>                <span class="st">"euphausia"</span>, <span class="st">"euphausiid"</span>, <span class="st">"sergestid"</span>, <span class="st">"caridean"</span>, <span class="st">"penaid"</span>, <span class="st">"shrimp"</span>,</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>                <span class="st">"hyalocylis striata"</span>, <span class="st">"thecosome"</span>, <span class="st">"carinariid"</span>, </span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                <span class="st">"chaetognath"</span>, <span class="st">"larvacean"</span>, <span class="st">"larvacean house"</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>                <span class="st">"alciopid"</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>                <span class="st">"cyclothone acclinidens"</span>, <span class="st">"vinciguerria lucetia"</span>, <span class="st">"scopelogadus bispinosus"</span>, <span class="st">"cyclothone"</span>, <span class="st">"fish"</span>, </span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>                <span class="st">"squid"</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                <span class="st">"foraminifera"</span>, <span class="st">"radiolarian"</span>,</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>                <span class="st">"crustacean"</span>, <span class="st">"larval crustacean"</span>, <span class="st">"nauplia"</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>                <span class="st">"eye"</span>, <span class="st">"egg"</span>, <span class="st">"photophore"</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>                <span class="st">"unknown"</span>) <span class="do">## ordering prey so similar taxa are next to each other</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>prey_counts<span class="sc">$</span>prey_type <span class="ot">&lt;-</span> <span class="fu">factor</span>(prey_counts<span class="sc">$</span>prey_type,</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>                                <span class="at">levels =</span> prey_order) <span class="do">## applying the order to the table</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>prey_counts <span class="ot">&lt;-</span> prey_counts[<span class="fu">order</span>(prey_counts<span class="sc">$</span>prey_type), ] <span class="do">## applying the order to the table</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>prey_table <span class="ot">&lt;-</span> prey_counts <span class="sc">%&gt;%</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(prey_type) <span class="sc">%&gt;%</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">total_count =</span> <span class="fu">sum</span>(total_count, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(prey_type) <span class="sc">%&gt;%</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">"html"</span>,</span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Prey Type"</span>, <span class="st">"Count"</span>),</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Total Diet Summary"</span>,</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"c"</span>),</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">0</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>    <span class="at">bootstrap_options =</span> <span class="cn">NULL</span>,</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">full_width =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"center"</span>,</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    <span class="at">font_size =</span> <span class="dv">16</span></span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">1</span>, <span class="at">width =</span> <span class="st">"5cm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">2</span>, <span class="at">width =</span> <span class="st">"3cm"</span>) <span class="do">## creating publication quality table for total diet</span></span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>prey_table </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Total Diet Summary</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: left; font-weight: bold;">Prey Type</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Count</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">oncaeid</td>
+<td style="text-align: center; width: 3cm;">704</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">corycaeid</td>
+<td style="text-align: center; width: 3cm;">70</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">cyclopoid</td>
+<td style="text-align: center; width: 3cm;">350</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">sapphrinid</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">pleuromamma</td>
+<td style="text-align: center; width: 3cm;">25</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">candacia</td>
+<td style="text-align: center; width: 3cm;">62</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">eucalanus</td>
+<td style="text-align: center; width: 3cm;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">calanoid</td>
+<td style="text-align: center; width: 3cm;">265</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">harpacticoid</td>
+<td style="text-align: center; width: 3cm;">7</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">copepod</td>
+<td style="text-align: center; width: 3cm;">106</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">ostracod</td>
+<td style="text-align: center; width: 3cm;">238</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">physocephalata</td>
+<td style="text-align: center; width: 3cm;">41</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">hyperiid</td>
+<td style="text-align: center; width: 3cm;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">amphipod</td>
+<td style="text-align: center; width: 3cm;">32</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">euphausia</td>
+<td style="text-align: center; width: 3cm;">14</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">euphausiid</td>
+<td style="text-align: center; width: 3cm;">16</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">sergestid</td>
+<td style="text-align: center; width: 3cm;">8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">caridean</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">penaid</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">shrimp</td>
+<td style="text-align: center; width: 3cm;">17</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">hyalocylis striata</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">thecosome</td>
+<td style="text-align: center; width: 3cm;">36</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">carinariid</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">chaetognath</td>
+<td style="text-align: center; width: 3cm;">19</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">larvacean</td>
+<td style="text-align: center; width: 3cm;">187</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">larvacean house</td>
+<td style="text-align: center; width: 3cm;">5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">alciopid</td>
+<td style="text-align: center; width: 3cm;">12</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">cyclothone acclinidens</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">vinciguerria lucetia</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">scopelogadus bispinosus</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">cyclothone</td>
+<td style="text-align: center; width: 3cm;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">fish</td>
+<td style="text-align: center; width: 3cm;">13</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">squid</td>
+<td style="text-align: center; width: 3cm;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">foraminifera</td>
+<td style="text-align: center; width: 3cm;">3</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">radiolarian</td>
+<td style="text-align: center; width: 3cm;">161</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">crustacean</td>
+<td style="text-align: center; width: 3cm;">130</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">larval crustacean</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">nauplia</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">eye</td>
+<td style="text-align: center; width: 3cm;">15</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">egg</td>
+<td style="text-align: center; width: 3cm;">687</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">photophore</td>
+<td style="text-align: center; width: 3cm;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">unknown</td>
+<td style="text-align: center; width: 3cm;">95</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">save_kable</span>(</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  prey_table,</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"outputs"</span>, <span class="st">"total_diet_summary.html"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="total-prey-count-table" class="level1">
+<h1>Total Prey Count Table</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>prey_wide <span class="ot">&lt;-</span> prey_counts <span class="sc">%&gt;%</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from =</span> predator,</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_from =</span> total_count,</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_fill =</span> <span class="dv">0</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>prey_wide <span class="ot">&lt;-</span> prey_wide <span class="sc">%&gt;%</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">prey_type =</span> <span class="fu">factor</span>(prey_type, <span class="at">levels =</span> prey_order)) <span class="sc">%&gt;%</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(prey_type)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>pred_prey_table <span class="ot">&lt;-</span> prey_wide <span class="sc">%&gt;%</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">"html"</span>,</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Prey Composition by Predator"</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Prey Type"</span>, <span class="fu">setdiff</span>(<span class="fu">names</span>(prey_wide), <span class="st">"prey_type"</span>)),</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="st">"c"</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">full_width =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"center"</span>,</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">font_size =</span> <span class="dv">12</span></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>pred_prey_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Prey Composition by Predator</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Prey Type</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Argyropelecus lychnus</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Bathylagoides nigrigenys</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Diaphus pacificus</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Diogenichthys laternatus</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Idiacanthus antrostomus</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Lampanyctus parvicauda</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Scopeloberyx malayanus</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Scopelogadus bispinosus</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Vinciguerria lucetia</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Scopelengys tristis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">oncaeid</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">44</td>
+<td style="text-align: center;">136</td>
+<td style="text-align: center;">137</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">355</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">corycaeid</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">41</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">21</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">cyclopoid</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">20</td>
+<td style="text-align: center;">21</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">301</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">sapphrinid</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">pleuromamma</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">candacia</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">40</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">eucalanus</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">calanoid</td>
+<td style="text-align: center;">12</td>
+<td style="text-align: center;">36</td>
+<td style="text-align: center;">52</td>
+<td style="text-align: center;">26</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">16</td>
+<td style="text-align: center;">25</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">83</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">harpacticoid</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">copepod</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">27</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">54</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">ostracod</td>
+<td style="text-align: center;">9</td>
+<td style="text-align: center;">46</td>
+<td style="text-align: center;">36</td>
+<td style="text-align: center;">35</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">23</td>
+<td style="text-align: center;">38</td>
+<td style="text-align: center;">49</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">physocephalata</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">hyperiid</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">amphipod</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">19</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">euphausia</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">euphausiid</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">sergestid</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">caridean</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">penaid</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">shrimp</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">14</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">hyalocylis striata</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">thecosome</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">carinariid</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">chaetognath</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">larvacean</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">89</td>
+<td style="text-align: center;">11</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">73</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">larvacean house</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">alciopid</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">5</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">cyclothone acclinidens</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">vinciguerria lucetia</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">scopelogadus bispinosus</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">cyclothone</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">fish</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">squid</td>
+<td style="text-align: center;">3</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">foraminifera</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">radiolarian</td>
+<td style="text-align: center;">66</td>
+<td style="text-align: center;">92</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">crustacean</td>
+<td style="text-align: center;">26</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">29</td>
+<td style="text-align: center;">13</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">21</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">larval crustacean</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">nauplia</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">eye</td>
+<td style="text-align: center;">7</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">egg</td>
+<td style="text-align: center;">46</td>
+<td style="text-align: center;">240</td>
+<td style="text-align: center;">4</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">80</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">106</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">194</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">photophore</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">0</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">unknown</td>
+<td style="text-align: center;">8</td>
+<td style="text-align: center;">23</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">18</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: center;">6</td>
+<td style="text-align: center;">15</td>
+<td style="text-align: center;">17</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: center;">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">save_kable</span>(</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  pred_prey_table,</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"outputs"</span>, <span class="st">"predator_diet_summary.html"</span>)</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="n-table" class="level1">
+<h1>%N Table</h1>
+<p>%N = (num prey items for prey type x)/(total num prey items for predator) * 100</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>n_wide <span class="ot">&lt;-</span> prey_wide <span class="sc">%&gt;%</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">across</span>(<span class="sc">-</span>prey_type, <span class="sc">~</span> <span class="fu">round</span>(. <span class="sc">/</span> <span class="fu">sum</span>(., <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>predator_headers <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">names</span>(n_wide)[<span class="sc">-</span><span class="dv">1</span>],</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  <span class="st">" (n = "</span>,</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>  predator_counts<span class="sc">$</span>n_dissected[</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">match</span>(<span class="fu">names</span>(n_wide)[<span class="sc">-</span><span class="dv">1</span>], predator_counts<span class="sc">$</span>predator)</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  ],</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>  <span class="st">")"</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>n_table <span class="ot">&lt;-</span> n_wide <span class="sc">%&gt;%</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">"html"</span>,</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Prey Type"</span>, predator_headers),</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Percentage Numerical Abundance (%N)"</span>,</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="fu">rep</span>(<span class="st">"c"</span>, <span class="fu">ncol</span>(n_wide) <span class="sc">-</span> <span class="dv">1</span>)),</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">2</span></span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">bootstrap_options =</span> <span class="cn">NULL</span>,</span>
+<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">full_width =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"center"</span>,</span>
+<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">font_size =</span> <span class="dv">14</span></span>
+<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">1</span>, <span class="at">width =</span> <span class="st">"5cm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">2</span><span class="sc">:</span><span class="fu">ncol</span>(n_wide), <span class="at">width =</span> <span class="st">"3cm"</span>)</span>
+<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a>n_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Percentage Numerical Abundance (%N)</caption>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: left; font-weight: bold;">Prey Type</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Argyropelecus lychnus (n = 41)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Bathylagoides nigrigenys (n = 76)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Diaphus pacificus (n = 100)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Diogenichthys laternatus (n = 97)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Idiacanthus antrostomus (n = 14)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Lampanyctus parvicauda (n = 56)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Scopeloberyx malayanus (n = 48)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Scopelogadus bispinosus (n = 100)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Vinciguerria lucetia (n = 92)</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;">Scopelengys tristis (n = 38)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">oncaeid</td>
+<td style="text-align: center; width: 3cm;">0.74</td>
+<td style="text-align: center; width: 3cm;">7.07</td>
+<td style="text-align: center; width: 3cm;">35.23</td>
+<td style="text-align: center; width: 3cm;">45.36</td>
+<td style="text-align: center; width: 3cm;">1.09</td>
+<td style="text-align: center; width: 3cm;">17.07</td>
+<td style="text-align: center; width: 3cm;">2.76</td>
+<td style="text-align: center; width: 3cm;">4.29</td>
+<td style="text-align: center; width: 3cm;">30.79</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">corycaeid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">10.62</td>
+<td style="text-align: center; width: 3cm;">1.32</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.90</td>
+<td style="text-align: center; width: 3cm;">1.82</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">cyclopoid</td>
+<td style="text-align: center; width: 3cm;">2.23</td>
+<td style="text-align: center; width: 3cm;">0.16</td>
+<td style="text-align: center; width: 3cm;">5.18</td>
+<td style="text-align: center; width: 3cm;">6.95</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">26.11</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">sapphrinid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">pleuromamma</td>
+<td style="text-align: center; width: 3cm;">1.49</td>
+<td style="text-align: center; width: 3cm;">1.13</td>
+<td style="text-align: center; width: 3cm;">0.52</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">3.66</td>
+<td style="text-align: center; width: 3cm;">1.84</td>
+<td style="text-align: center; width: 3cm;">0.95</td>
+<td style="text-align: center; width: 3cm;">0.26</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">candacia</td>
+<td style="text-align: center; width: 3cm;">0.74</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.81</td>
+<td style="text-align: center; width: 3cm;">2.32</td>
+<td style="text-align: center; width: 3cm;">1.09</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.84</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">3.47</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">eucalanus</td>
+<td style="text-align: center; width: 3cm;">0.37</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.35</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">calanoid</td>
+<td style="text-align: center; width: 3cm;">4.46</td>
+<td style="text-align: center; width: 3cm;">5.79</td>
+<td style="text-align: center; width: 3cm;">13.47</td>
+<td style="text-align: center; width: 3cm;">8.61</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">19.51</td>
+<td style="text-align: center; width: 3cm;">11.52</td>
+<td style="text-align: center; width: 3cm;">7.14</td>
+<td style="text-align: center; width: 3cm;">7.20</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">harpacticoid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.64</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.66</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">copepod</td>
+<td style="text-align: center; width: 3cm;">1.12</td>
+<td style="text-align: center; width: 3cm;">1.29</td>
+<td style="text-align: center; width: 3cm;">6.99</td>
+<td style="text-align: center; width: 3cm;">2.32</td>
+<td style="text-align: center; width: 3cm;">3.26</td>
+<td style="text-align: center; width: 3cm;">1.22</td>
+<td style="text-align: center; width: 3cm;">1.38</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">4.68</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">ostracod</td>
+<td style="text-align: center; width: 3cm;">3.35</td>
+<td style="text-align: center; width: 3cm;">7.40</td>
+<td style="text-align: center; width: 3cm;">9.33</td>
+<td style="text-align: center; width: 3cm;">11.59</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.22</td>
+<td style="text-align: center; width: 3cm;">10.60</td>
+<td style="text-align: center; width: 3cm;">18.10</td>
+<td style="text-align: center; width: 3cm;">4.25</td>
+<td style="text-align: center; width: 3cm;">12.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">physocephalata</td>
+<td style="text-align: center; width: 3cm;">5.20</td>
+<td style="text-align: center; width: 3cm;">1.29</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">9.76</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.86</td>
+<td style="text-align: center; width: 3cm;">0.35</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">hyperiid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.17</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">amphipod</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.13</td>
+<td style="text-align: center; width: 3cm;">0.26</td>
+<td style="text-align: center; width: 3cm;">0.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">3.66</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">9.05</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">euphausia</td>
+<td style="text-align: center; width: 3cm;">4.09</td>
+<td style="text-align: center; width: 3cm;">0.16</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">euphausiid</td>
+<td style="text-align: center; width: 3cm;">2.97</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.26</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">0.43</td>
+<td style="text-align: center; width: 3cm;">12.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">sergestid</td>
+<td style="text-align: center; width: 3cm;">2.60</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">12.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">caridean</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">12.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">penaid</td>
+<td style="text-align: center; width: 3cm;">0.37</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">shrimp</td>
+<td style="text-align: center; width: 3cm;">1.12</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">17.07</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">hyalocylis striata</td>
+<td style="text-align: center; width: 3cm;">0.37</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">thecosome</td>
+<td style="text-align: center; width: 3cm;">2.97</td>
+<td style="text-align: center; width: 3cm;">0.16</td>
+<td style="text-align: center; width: 3cm;">1.55</td>
+<td style="text-align: center; width: 3cm;">2.32</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.46</td>
+<td style="text-align: center; width: 3cm;">0.95</td>
+<td style="text-align: center; width: 3cm;">0.95</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">carinariid</td>
+<td style="text-align: center; width: 3cm;">0.37</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">chaetognath</td>
+<td style="text-align: center; width: 3cm;">1.86</td>
+<td style="text-align: center; width: 3cm;">0.32</td>
+<td style="text-align: center; width: 3cm;">1.55</td>
+<td style="text-align: center; width: 3cm;">0.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.84</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">larvacean</td>
+<td style="text-align: center; width: 3cm;">1.86</td>
+<td style="text-align: center; width: 3cm;">14.31</td>
+<td style="text-align: center; width: 3cm;">2.85</td>
+<td style="text-align: center; width: 3cm;">1.32</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">6.10</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">34.76</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">larvacean house</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.38</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">alciopid</td>
+<td style="text-align: center; width: 3cm;">0.37</td>
+<td style="text-align: center; width: 3cm;">0.80</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.46</td>
+<td style="text-align: center; width: 3cm;">1.43</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">cyclothone acclinidens</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">12.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">vinciguerria lucetia</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.09</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">scopelogadus bispinosus</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.09</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">cyclothone</td>
+<td style="text-align: center; width: 3cm;">0.74</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">fish</td>
+<td style="text-align: center; width: 3cm;">2.60</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.33</td>
+<td style="text-align: center; width: 3cm;">2.17</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.46</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">squid</td>
+<td style="text-align: center; width: 3cm;">1.12</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">foraminifera</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">radiolarian</td>
+<td style="text-align: center; width: 3cm;">24.54</td>
+<td style="text-align: center; width: 3cm;">14.79</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.46</td>
+<td style="text-align: center; width: 3cm;">0.48</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">crustacean</td>
+<td style="text-align: center; width: 3cm;">9.67</td>
+<td style="text-align: center; width: 3cm;">1.29</td>
+<td style="text-align: center; width: 3cm;">7.51</td>
+<td style="text-align: center; width: 3cm;">4.30</td>
+<td style="text-align: center; width: 3cm;">1.09</td>
+<td style="text-align: center; width: 3cm;">9.76</td>
+<td style="text-align: center; width: 3cm;">9.68</td>
+<td style="text-align: center; width: 3cm;">2.86</td>
+<td style="text-align: center; width: 3cm;">1.56</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">larval crustacean</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.22</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">nauplia</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.26</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">eye</td>
+<td style="text-align: center; width: 3cm;">2.60</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.04</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.92</td>
+<td style="text-align: center; width: 3cm;">0.95</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">egg</td>
+<td style="text-align: center; width: 3cm;">17.10</td>
+<td style="text-align: center; width: 3cm;">38.59</td>
+<td style="text-align: center; width: 3cm;">1.04</td>
+<td style="text-align: center; width: 3cm;">4.97</td>
+<td style="text-align: center; width: 3cm;">86.96</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">48.85</td>
+<td style="text-align: center; width: 3cm;">0.95</td>
+<td style="text-align: center; width: 3cm;">16.83</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">photophore</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">0.0</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">unknown</td>
+<td style="text-align: center; width: 3cm;">2.97</td>
+<td style="text-align: center; width: 3cm;">3.70</td>
+<td style="text-align: center; width: 3cm;">0.52</td>
+<td style="text-align: center; width: 3cm;">5.96</td>
+<td style="text-align: center; width: 3cm;">2.17</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">6.91</td>
+<td style="text-align: center; width: 3cm;">8.10</td>
+<td style="text-align: center; width: 3cm;">0.09</td>
+<td style="text-align: center; width: 3cm;">37.5</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="n-plot" class="level1">
+<h1>%N Plot</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>percent_n <span class="ot">&lt;-</span> prey_counts <span class="sc">%&gt;%</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(predator) <span class="sc">%&gt;%</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">percentage =</span> total_count <span class="sc">/</span> <span class="fu">sum</span>(total_count) <span class="sc">*</span> <span class="dv">100</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>percent_n_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>  percent_n,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">aes</span>(<span class="at">x =</span> predator, <span class="at">y =</span> percentage, <span class="at">fill =</span> prey_type)</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>) <span class="sc">+</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>() <span class="sc">+</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">breaks =</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">100</span>, <span class="dv">20</span>),</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_cartesian</span>(<span class="at">ylim =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">100</span>)) <span class="sc">+</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_viridis_d</span>(<span class="at">option =</span> <span class="st">"turbo"</span>) <span class="sc">+</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Predator Type"</span>,</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Prey Composition (%)"</span>,</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Prey Type"</span></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_classic</span>()</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>percent_n_plot</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="dec_2026_diet_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>MAKE SURE THIS IS OUT OF TOTAL PREY NOT TOTAL STOMACHS</strong></p>
+</section>
+<section id="fo-table" class="level1">
+<h1>%FO table</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>percent_fo <span class="ot">&lt;-</span> total_diet <span class="sc">%&gt;%</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">is.na</span>(empty) <span class="sc">|</span> empty <span class="sc">!=</span> <span class="st">"y"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(predator) <span class="sc">%&gt;%</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">n_dissected =</span> <span class="fu">n_distinct</span>(number, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(count), count <span class="sc">&gt;</span> <span class="dv">0</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(predator, prey_type) <span class="sc">%&gt;%</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">freq_occ =</span> <span class="fu">n_distinct</span>(number, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>            <span class="at">n_dissected =</span> <span class="fu">first</span>(n_dissected),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            <span class="at">percent_fo =</span> <span class="fu">round</span>(freq_occ <span class="sc">/</span> n_dissected <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>            <span class="at">.groups =</span> <span class="st">"drop"</span>)</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="fu">view</span>(percent_fo)</span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>percent_fo_wide <span class="ot">&lt;-</span> percent_fo <span class="sc">%&gt;%</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(predator, prey_type, percent_fo) <span class="sc">%&gt;%</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(</span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">names_from =</span> predator,</span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_from =</span> percent_fo,</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">values_fill =</span> <span class="dv">0</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">prey_type =</span> <span class="fu">factor</span>(prey_type, <span class="at">levels =</span> prey_order)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(prey_type)</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>fo_headers <span class="ot">&lt;-</span> <span class="fu">paste0</span>(</span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;i&gt;"</span>, <span class="fu">names</span>(percent_fo_wide)[<span class="sc">-</span><span class="dv">1</span>], <span class="st">"&lt;/i&gt;"</span>,</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>  <span class="st">"&lt;br&gt;(n = "</span>,</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>  percent_fo<span class="sc">$</span>n_non_empty[</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">match</span>(<span class="fu">names</span>(percent_fo_wide)[<span class="sc">-</span><span class="dv">1</span>], percent_fo<span class="sc">$</span>predator)</span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>  ],</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>  <span class="st">")"</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: Unknown or uninitialised column: `n_non_empty`.</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>fo_table <span class="ot">&lt;-</span> percent_fo_wide <span class="sc">%&gt;%</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">format =</span> <span class="st">"html"</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Prey Type"</span>, fo_headers),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Percentage Frequency of Occurrence (%FO)"</span>,</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">escape =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="fu">rep</span>(<span class="st">"c"</span>, <span class="fu">ncol</span>(percent_fo_wide) <span class="sc">-</span> <span class="dv">1</span>)),</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">2</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable_styling</span>(</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">bootstrap_options =</span> <span class="cn">NULL</span>,</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">full_width =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">position =</span> <span class="st">"center"</span>,</span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">font_size =</span> <span class="dv">14</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">row_spec</span>(<span class="dv">0</span>, <span class="at">bold =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">1</span>, <span class="at">width =</span> <span class="st">"5cm"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">column_spec</span>(<span class="dv">2</span><span class="sc">:</span><span class="fu">ncol</span>(percent_fo_wide), <span class="at">width =</span> <span class="st">"3cm"</span>)</span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>fo_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="table caption-top table-sm table-striped small">
+<caption>Percentage Frequency of Occurrence (%FO)</caption>
+<colgroup>
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th" style="text-align: left; font-weight: bold;">Prey Type</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Argyropelecus lychnus</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Bathylagoides nigrigenys</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Diaphus pacificus</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Diogenichthys laternatus</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Idiacanthus antrostomus</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Lampanyctus parvicauda</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Scopelengys tristis</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Scopeloberyx malayanus</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Scopelogadus bispinosus</em><br>
+(n = )</th>
+<th data-quarto-table-cell-role="th" style="text-align: center; font-weight: bold;"><em>Vinciguerria lucetia</em><br>
+(n = )</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">oncaeid</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">31.03</td>
+<td style="text-align: center; width: 3cm;">59.18</td>
+<td style="text-align: center; width: 3cm;">61.63</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">24.32</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">10.64</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+<td style="text-align: center; width: 3cm;">52.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">corycaeid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">29.59</td>
+<td style="text-align: center; width: 3cm;">4.65</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">4.17</td>
+<td style="text-align: center; width: 3cm;">33.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">cyclopoid</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">1.72</td>
+<td style="text-align: center; width: 3cm;">15.31</td>
+<td style="text-align: center; width: 3cm;">16.28</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">52.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">sapphrinid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">pleuromamma</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">10.34</td>
+<td style="text-align: center; width: 3cm;">2.04</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">8.11</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">8.51</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">candacia</td>
+<td style="text-align: center; width: 3cm;">4.88</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">7.14</td>
+<td style="text-align: center; width: 3cm;">8.14</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">6.38</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">47.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">eucalanus</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">calanoid</td>
+<td style="text-align: center; width: 3cm;">24.39</td>
+<td style="text-align: center; width: 3cm;">31.03</td>
+<td style="text-align: center; width: 3cm;">36.73</td>
+<td style="text-align: center; width: 3cm;">25.58</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">27.03</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">44.68</td>
+<td style="text-align: center; width: 3cm;">18.06</td>
+<td style="text-align: center; width: 3cm;">44.44</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">harpacticoid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">5.17</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">copepod</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">10.34</td>
+<td style="text-align: center; width: 3cm;">24.49</td>
+<td style="text-align: center; width: 3cm;">8.14</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">2.70</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">6.38</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">47.22</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">ostracod</td>
+<td style="text-align: center; width: 3cm;">19.51</td>
+<td style="text-align: center; width: 3cm;">25.86</td>
+<td style="text-align: center; width: 3cm;">22.45</td>
+<td style="text-align: center; width: 3cm;">23.26</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.70</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+<td style="text-align: center; width: 3cm;">40.43</td>
+<td style="text-align: center; width: 3cm;">37.50</td>
+<td style="text-align: center; width: 3cm;">30.56</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">physocephalata</td>
+<td style="text-align: center; width: 3cm;">29.27</td>
+<td style="text-align: center; width: 3cm;">6.90</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.16</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">16.22</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">8.33</td>
+<td style="text-align: center; width: 3cm;">8.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">hyperiid</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">amphipod</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">10.34</td>
+<td style="text-align: center; width: 3cm;">1.02</td>
+<td style="text-align: center; width: 3cm;">1.16</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">8.11</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">22.22</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">euphausia</td>
+<td style="text-align: center; width: 3cm;">17.07</td>
+<td style="text-align: center; width: 3cm;">1.72</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">5.41</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">euphausiid</td>
+<td style="text-align: center; width: 3cm;">14.63</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.02</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">8.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">sergestid</td>
+<td style="text-align: center; width: 3cm;">17.07</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">caridean</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">penaid</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">shrimp</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">35.14</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">hyalocylis striata</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">thecosome</td>
+<td style="text-align: center; width: 3cm;">9.76</td>
+<td style="text-align: center; width: 3cm;">1.72</td>
+<td style="text-align: center; width: 3cm;">5.10</td>
+<td style="text-align: center; width: 3cm;">8.14</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.13</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">carinariid</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">chaetognath</td>
+<td style="text-align: center; width: 3cm;">12.20</td>
+<td style="text-align: center; width: 3cm;">1.72</td>
+<td style="text-align: center; width: 3cm;">6.12</td>
+<td style="text-align: center; width: 3cm;">1.16</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">8.51</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">larvacean</td>
+<td style="text-align: center; width: 3cm;">9.76</td>
+<td style="text-align: center; width: 3cm;">34.48</td>
+<td style="text-align: center; width: 3cm;">6.12</td>
+<td style="text-align: center; width: 3cm;">4.65</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">5.41</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">30.56</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">larvacean house</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">6.94</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">alciopid</td>
+<td style="text-align: center; width: 3cm;">2.44</td>
+<td style="text-align: center; width: 3cm;">5.17</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.16</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.13</td>
+<td style="text-align: center; width: 3cm;">4.17</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">cyclothone acclinidens</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">11.11</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">vinciguerria lucetia</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">scopelogadus bispinosus</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">cyclothone</td>
+<td style="text-align: center; width: 3cm;">4.88</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">fish</td>
+<td style="text-align: center; width: 3cm;">9.76</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.16</td>
+<td style="text-align: center; width: 3cm;">33.33</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.13</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">squid</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">foraminifera</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.16</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">radiolarian</td>
+<td style="text-align: center; width: 3cm;">7.32</td>
+<td style="text-align: center; width: 3cm;">1.72</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.13</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">crustacean</td>
+<td style="text-align: center; width: 3cm;">51.22</td>
+<td style="text-align: center; width: 3cm;">6.90</td>
+<td style="text-align: center; width: 3cm;">26.53</td>
+<td style="text-align: center; width: 3cm;">15.12</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">21.62</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">38.30</td>
+<td style="text-align: center; width: 3cm;">6.94</td>
+<td style="text-align: center; width: 3cm;">33.33</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">larval crustacean</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.70</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">nauplia</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.02</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">eye</td>
+<td style="text-align: center; width: 3cm;">12.20</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">1.02</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.13</td>
+<td style="text-align: center; width: 3cm;">1.39</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">egg</td>
+<td style="text-align: center; width: 3cm;">12.20</td>
+<td style="text-align: center; width: 3cm;">27.59</td>
+<td style="text-align: center; width: 3cm;">3.06</td>
+<td style="text-align: center; width: 3cm;">8.14</td>
+<td style="text-align: center; width: 3cm;">16.67</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">14.89</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+<td style="text-align: center; width: 3cm;">41.67</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left; width: 5cm;">photophore</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">0.00</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+<tr class="even">
+<td style="text-align: left; width: 5cm;">unknown</td>
+<td style="text-align: center; width: 3cm;">14.63</td>
+<td style="text-align: center; width: 3cm;">34.48</td>
+<td style="text-align: center; width: 3cm;">2.04</td>
+<td style="text-align: center; width: 3cm;">20.93</td>
+<td style="text-align: center; width: 3cm;">33.33</td>
+<td style="text-align: center; width: 3cm;">13.51</td>
+<td style="text-align: center; width: 3cm;">33.33</td>
+<td style="text-align: center; width: 3cm;">31.91</td>
+<td style="text-align: center; width: 3cm;">23.61</td>
+<td style="text-align: center; width: 3cm;">2.78</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">save_kable</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  fo_table,</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  here<span class="sc">::</span><span class="fu">here</span>(<span class="st">"outputs"</span>, <span class="st">"fo_table.html"</span>)</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

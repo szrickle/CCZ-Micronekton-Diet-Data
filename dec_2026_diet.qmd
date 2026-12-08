@@ -1,0 +1,645 @@
+---
+title: "12/1/26 Diet Data"
+author: "SZR"
+format: html
+---
+
+```{r}
+#| include: false
+library(here)
+library(tidyverse)
+library(janitor)
+library(writexl)
+library(dplyr)
+library(tidyr)
+library(knitr)
+library(kableExtra)
+library(viridis)
+```
+
+# Data and cleaning
+```{r}
+total_diet <- read.csv(here("data", "Morpho DIET DATA(DIET DATA).csv")) %>%
+  clean_names %>%
+  select(where(~ any(!is.na(.)))) %>% ## removing empty columns
+  filter(is.na(exclude) | tolower(exclude) != "y") %>% # excluding data from exclude column
+  mutate(
+    number = sub("[A-Za-z]+$", "", ssid),
+    letter = sub("^[0-9]+", "", ssid)
+  ) %>% ## separating number and letter from ssid
+   mutate(across(where(is.character), ~ tolower(gsub("\\?", "", .)))) %>% ## making everything lowercase
+   mutate(predator = stringr::str_to_sentence(predator)) %>% ## capitalizing predator names
+  select(ssid, number, letter, cruise_id, collection_date, collection_time, site, net, predator, sl_mm, full_stomach_g, empty_stomach_g, prey_mass_g, prey_type, count, empty, exclude, notes) ## reordering columns
+
+prey_order <- c("oncaeid", "corycaeid", "cyclopoid", "sapphrinid",
+                "pleuromamma", "candacia", "eucalanus", "calanoid", "harpacticoid", "copepod",
+                "ostracod", 
+                "physocephalata", "hyperiid", "amphipod", 
+                "euphausia", "euphausiid", "sergestid", "caridean", "penaid", "shrimp",
+                "hyalocylis striata", "thecosome", "carinariid", 
+                "chaetognath", "larvacean", "larvacean house",
+                "alciopid",
+                "cyclothone acclinidens", "vinciguerria lucetia", "scopelogadus bispinosus", "cyclothone", "fish", 
+                "squid",
+                "foraminifera", "radiolarian",
+                "crustacean", "larval crustacean", "nauplia",
+                "eye", "egg", "photophore",
+                "unknown") ## ordering prey so similar taxa are next to each other
+
+predator_order <- c("Diaphus pacificus", "Vinciguerria lucetia", "Diogenichthys laternatus", 
+                    "Argyropelecus lychnus", 
+                    "Lampanyctus parvicauda", 
+                    "Scopelengys tristis", "Scopeloberyx malayanus", 
+                    "Scopelogadus bispinosus", "Idiacanthus antrostomus", "Bathylagoides nigrigenys")
+
+total_diet <- total_diet%>%
+  mutate(
+    predator = factor(predator, levels = predator_order),
+    prey_type = factor(prey_type, levels = prey_order)
+  ) %>%
+  arrange(predator, prey_type)
+```
+
+# Total N
+```{r}
+predator_counts <- total_diet %>%
+  group_by(predator) %>%
+  summarise(
+    n_dissected = n_distinct(number, na.rm = TRUE),
+    n_empty = n_distinct(number[which(empty == "y")], na.rm = TRUE),
+    percent_empty = round(n_empty / n_dissected * 100, 2),
+    .groups = "drop"
+  ) %>%
+  select(-n_empty)
+
+predator_counts <- predator_counts %>%
+  mutate(
+    migration_characterization = case_when(
+      predator %in% c("Diaphus pacificus", "Vinciguerria lucetia", "Diogenichthys laternatus") ~ "Upper Oxycline Migrator",
+      predator %in% c("Argyropelecus lychnus") ~ "Upper Oxycline Non-Migrator",
+      predator %in% c("Lampanyctus parvicauda") ~ "Oxycline Migrator",
+      predator %in% c("Scopelengys tristis", "Scopeloberyx malayanus") ~ "Lower Oxycline Non-Migrator",
+      predator %in% c("Scopelogadus bispinosus", "Idiacanthus antrostomus", "Bathylagoides nigrigenys") ~ "Lower Oxycline Migrator",
+    )
+  )
+
+predator_table <- predator_counts %>%
+  select(predator, migration_characterization, n_dissected, percent_empty) %>%
+  arrange(factor(predator, levels = predator_order)) %>%
+  kable(
+    format = "html",
+    col.names = c("Predator", "Migration Characterization", "Total N", "% Empty"),
+    caption = '<span style="color: black;">Predator Stomach Content Summary</span>',
+    escape = FALSE,
+    align = c("l", "c", "c", "c"),
+    digits = 2
+  ) %>%
+  kable_styling(
+    bootstrap_options = NULL,
+    full_width = FALSE,
+    position = "center",
+    font_size = 16
+  ) %>%
+  row_spec(0, bold = TRUE, color = "black") %>%
+  column_spec(1, width = "6cm", italic = TRUE, color = "black") %>%
+  column_spec(2, width = "4cm", color = "black") %>%
+  column_spec(3:4, width = "3cm", color = "black")
+
+predator_table 
+
+save_kable(
+  predator_table,
+  here::here("outputs", "predator_table.html"))
+```
+
+# Predator SL
+```{r}
+sl_histogram <- total_diet %>%
+  filter(!is.na(sl_mm), !is.na(number)) %>%
+  distinct(number, .keep_all = TRUE) %>%
+  mutate(
+    predator = factor(predator, levels = predator_order)
+  ) %>%
+  ggplot(aes(x = sl_mm)) +
+  geom_histogram(
+    binwidth = 1,
+    fill = "grey60",
+    color = "black",
+    linewidth = 0.3,
+    boundary = 0
+  ) +
+  facet_wrap(
+  ~ predator,
+  ncol = 2,
+  scales = "free"
+) +
+  labs(
+    x = "Standard Length (mm)",
+    y = "Frequency"
+  ) +
+  scale_y_continuous(
+  breaks = function(x) {
+    step <- max(1, ceiling(max(x) / 3))
+    seq(0, max(x), by = step)
+  },
+  expand = expansion(mult = c(0, 0.08)),
+  minor_breaks = NULL
+) +
+  theme_classic() +
+  theme(
+    strip.background = element_blank(),
+    strip.text = element_text(
+      face = "italic",
+      color = "black",
+      size = 16
+    ),
+    axis.text = element_text(color = "black")
+  )
+
+sl_histogram
+
+ggsave(
+  filename = here::here("outputs", "sl_histogram.png"),
+  plot = sl_histogram,
+  width = 10,
+  height = 10,
+  units = "in",
+  dpi = 300,
+  bg = "white"
+)
+```
+
+
+# Total diet summary
+```{r}
+prey_counts <- total_diet %>%
+  filter(!is.na(count)) %>% ## removing missing counts
+  group_by(predator, prey_type) %>% ## rouping via predator and prey type
+  summarise(total_count = sum(count, na.rm = TRUE))
+
+prey_table <- prey_counts %>%
+  group_by(prey_type) %>%
+  summarise(
+    total_count = sum(total_count, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  arrange(prey_type) %>%
+  kable(
+    format = "html",
+    col.names = c("Prey Type", "Count"),
+    caption = '<span style="color: black;">Total Diet Summary</span>',
+escape = FALSE,
+    align = c("l", "c"),
+    digits = 0
+  ) %>%
+  kable_styling(
+    bootstrap_options = NULL,
+    full_width = FALSE,
+    position = "center",
+    font_size = 16
+  ) %>%
+  row_spec(0, bold = TRUE) %>%
+  column_spec(1, width = "5cm", color = "black") %>%
+  column_spec(2, width = "3cm", color = "black") ## creating publication quality table for total diet
+
+prey_table 
+
+save_kable(
+  prey_table,
+  here::here("outputs", "total_diet_summary.html")
+)
+```
+
+# Total Prey Count Table
+```{r}
+prey_wide <- prey_counts %>%
+  pivot_wider(
+    names_from = predator,
+    values_from = total_count,
+    values_fill = 0
+  ) %>%
+  mutate(prey_type = factor(prey_type, levels = prey_order)) %>%
+  arrange(prey_type) %>%
+  select(prey_type, all_of(predator_order))
+
+prey_headers <- paste0(
+  "<i>", names(prey_wide)[-1], "</i>",
+  "<br>",
+  '<span style="font-weight: normal;">',
+  predator_counts$migrator_type[
+    match(names(prey_wide)[-1], predator_counts$predator)
+  ],
+  "</span>"
+)
+
+pred_prey_table <- prey_wide %>%
+  kable(
+    format = "html",
+    caption = '<span style="color: black;">Prey Composition by Predator</span>',
+    escape = FALSE,
+    col.names = c("Prey Type", prey_headers),
+    align = c("l", rep("c", ncol(prey_wide) - 1)),
+    digits = 0
+  ) %>%
+  kable_styling(
+    bootstrap_options = NULL,
+    full_width = FALSE,
+    position = "center",
+    font_size = 10
+  ) %>%
+  row_spec(0, bold = TRUE, color = "black") %>%
+  row_spec(
+    1:nrow(prey_wide),
+    extra_css = "padding: 2px; line-height: 1.1;"
+  ) %>%
+  row_spec(
+    seq(1, nrow(prey_wide), by = 2),
+    background = "#F2F2F2"
+  ) %>%
+  column_spec(1, width = "4cm", color = "black") %>%
+  column_spec(2:ncol(prey_wide), width = "2.5cm", color = "black")
+
+pred_prey_table
+
+save_kable(
+  pred_prey_table,
+  here::here("outputs", "predator_diet_summary.html")
+)
+```
+
+# %N Table
+%N = (num prey items for prey type x)/(total num prey items for predator) * 100
+```{r}
+n_wide <- prey_wide %>%
+  mutate(
+    across(-prey_type, ~ round(. / sum(., na.rm = TRUE) * 100, 2))
+  )
+
+predator_headers <- paste0(
+  "<i>", names(n_wide)[-1], "</i>",
+  '<br><span style="font-weight: normal;">',
+  predator_counts$migrator_type[
+    match(names(n_wide)[-1], predator_counts$predator)
+  ],
+  "<br>(n = ",
+  predator_counts$n_dissected[
+    match(names(n_wide)[-1], predator_counts$predator)
+  ],
+  ")</span>"
+)
+
+n_table <- n_wide %>%
+  kable(
+    format = "html",
+    col.names = c("Prey Type", predator_headers),
+    caption = '<span style="color: black;">Percentage Numerical Abundance (%N)</span>',
+    escape = FALSE,
+    align = c("l", rep("c", ncol(n_wide) - 1)),
+    digits = 2
+  ) %>%
+  kable_styling(
+    bootstrap_options = NULL,
+    full_width = FALSE,
+    position = "center",
+    font_size = 10
+  ) %>%
+  row_spec(0, bold = TRUE, color = "black") %>%
+  row_spec(
+    1:nrow(n_wide),
+    extra_css = "padding: 2px; line-height: 1.1;"
+  ) %>%
+  row_spec(
+    seq(1, nrow(n_wide), by = 2),
+    background = "#F2F2F2"
+  ) %>%
+  column_spec(1, width = "4cm", color = "black") %>%
+  column_spec(2:ncol(n_wide), width = "2.5cm", color = "black")
+
+n_table
+
+save_kable(
+  n_table,
+  here::here("outputs", "n_table.html")
+)
+```
+
+
+# %N Plot
+```{r}
+percent_n <- prey_counts %>%
+  group_by(predator) %>%
+  mutate(
+    percentage = total_count / sum(total_count) * 100
+  ) %>%
+  ungroup()
+
+percent_n_plot <- ggplot(
+  percent_n,
+  aes(x = predator, y = percentage, fill = prey_type)
+) +
+  geom_col() +
+  scale_y_continuous(
+    breaks = seq(0, 100, 20),
+    expand = c(0, 0)
+  ) +
+  coord_cartesian(ylim = c(0, 100)) +
+  scale_fill_viridis_d(option = "turbo") +
+  labs(
+    x = "Predator Type",
+    y = "Prey Composition (%)",
+    fill = "Prey Type"
+  ) +
+  theme_classic()
+
+
+percent_n_plot
+
+
+```
+
+# %FO table
+%FO = (num fish with prey type x)/(total fish with non empty stomachs) * 100
+```{r}
+percent_fo <- total_diet %>%
+  group_by(predator, number) %>%
+  filter(!any(empty == "y", na.rm = TRUE)) %>%
+  ungroup() %>%
+  filter(!is.na(count), count > 0) %>%
+  group_by(predator, prey_type) %>%
+  summarise(
+    freq_occ = n_distinct(number, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  left_join(
+    non_empty_counts %>% select(predator, n_non_empty),
+    by = "predator"
+  ) %>%
+  mutate(
+    percent_fo = round(freq_occ / n_non_empty * 100, 2)
+  )
+
+percent_fo_wide <- percent_fo %>%
+  select(predator, prey_type, percent_fo) %>%
+  pivot_wider(
+    names_from = predator,
+    values_from = percent_fo,
+    values_fill = 0
+  ) %>%
+  mutate(prey_type = factor(prey_type, levels = prey_order)) %>%
+  arrange(prey_type) %>%
+  select(prey_type, all_of(predator_order))
+
+fo_headers <- paste0(
+  "<i>", names(percent_fo_wide)[-1], "</i>",
+  '<br><span style="font-weight: normal;">',
+  predator_counts$migrator_type[
+    match(names(percent_fo_wide)[-1], predator_counts$predator)
+  ],
+  "<br>(n = ",
+  non_empty_counts$n_non_empty[
+    match(names(percent_fo_wide)[-1], non_empty_counts$predator)
+  ],
+  ")</span>"
+)
+
+fo_table <- percent_fo_wide %>%
+  kable(
+    format = "html",
+    col.names = c("Prey Type", fo_headers),
+    caption = '<span style="color: black;">Percentage Frequency of Occurrence (%FO)</span>',
+    escape = FALSE,
+    align = c("l", rep("c", ncol(percent_fo_wide) - 1)),
+    digits = 2
+  ) %>%
+  kable_styling(
+    bootstrap_options = NULL,
+    full_width = FALSE,
+    position = "center",
+    font_size = 10
+  ) %>%
+  row_spec(0, bold = TRUE, color = "black") %>%
+  row_spec(
+    1:nrow(percent_fo_wide),
+    extra_css = "padding: 2px; line-height: 1.1;"
+  ) %>%
+  row_spec(
+    seq(1, nrow(percent_fo_wide), by = 2),
+    background = "#F2F2F2"
+  ) %>%
+  column_spec(1, width = "4cm", color = "black") %>%
+  column_spec(2:ncol(percent_fo_wide), width = "2.5cm", color = "black")
+
+fo_table
+
+save_kable(
+  fo_table,
+  here::here("outputs", "fo_table.html")
+)
+```
+
+#%N and %FO
+```{r}
+## Combining %N and %FO
+combined_wide <- pred_prey_percent %>%
+  select(predator, prey_type, N = percentage) %>%
+  full_join(
+    percent_fo %>%
+      select(predator, prey_type, FO = percent_fo),
+    by = c("predator", "prey_type")
+  ) %>%
+  pivot_wider(
+    names_from = predator,
+    values_from = c(N, FO),
+    names_glue = "{predator}_{.value}",
+    names_vary = "slowest"
+  ) %>%
+  arrange(match(prey_type, prey_order)) %>%
+  select(
+    prey_type,
+    all_of(
+      as.vector(rbind(
+        paste0(predator_order, "_N"),
+        paste0(predator_order, "_FO")
+      ))
+    )
+  )
+
+# Prepare table headers
+predator_names <- predator_order
+
+# Total number of prey items
+total_prey_counts <- prey_counts %>%
+  group_by(predator) %>%
+  summarise(
+    n_prey = sum(total_count, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+# Match information to predator order
+migration_types <- predator_counts$migrator_type[
+  match(predator_names, predator_counts$predator)
+]
+
+n_examined <- predator_counts$n_dissected[
+  match(predator_names, predator_counts$predator)
+]
+
+n_with_prey <- non_empty_counts$n_non_empty[
+  match(predator_names, non_empty_counts$predator)
+]
+
+n_prey <- total_prey_counts$n_prey[
+  match(predator_names, total_prey_counts$predator)
+]
+
+# Function to create grouped headers
+make_header <- function(label, values) {
+  setNames(
+    c(1, rep(2, length(predator_names))),
+    c(label, as.character(values))
+  )
+}
+
+# Header rows
+combined_headers <- make_header(" ", predator_names)
+migration_headers <- make_header(" ", migration_types)
+examined_headers <- make_header("# Examined", n_examined)
+with_prey_headers <- make_header("# With Prey", n_with_prey)
+prey_count_headers <- make_header("# of Prey", n_prey)
+
+metric_headers <- rep(c("%N", "%FO"), length(predator_names))
+
+# Vertical species separators
+separator_cols <- which(
+  grepl("_FO$", names(combined_wide)) &
+    seq_along(combined_wide) < ncol(combined_wide)
+)
+
+# Boarders between predator species 
+header_borders <- c(
+  "",
+  rep("border-right: 1px solid #999999;", 
+      length(predator_names) - 1),
+  ""
+)
+
+compact_header_css <- paste0(
+  header_borders,
+  "padding-top: 1px !important;",
+  "padding-bottom: 1px !important;",
+  "line-height: 1.1 !important;",
+  "font-weight: normal !important;"
+)
+
+## Creating a table
+
+options(knitr.kable.NA = "")
+
+combined_table <- combined_wide %>%
+  kable(
+    format = "html",
+    caption = '<span style="color: black;">Prey Composition by Predator</span>',
+    escape = FALSE,
+    col.names = c("Prey Type", metric_headers),
+    align = c("l", rep("c", ncol(combined_wide) - 1)),
+    digits = 2,
+    format.args = list(nsmall = 2)
+  ) %>%
+  kable_styling(
+    full_width = FALSE,
+    position = "center",
+    font_size = 10
+  ) %>%
+
+  # Sampling information
+  add_header_above(
+    prey_count_headers,
+    bold = FALSE,
+    color = "black",
+    font_size = 9,
+    line = FALSE,
+    extra_css = compact_header_css
+  ) %>%
+  add_header_above(
+    with_prey_headers,
+    bold = FALSE,
+    color = "black",
+    font_size = 9,
+    line = FALSE,
+    extra_css = compact_header_css
+  ) %>%
+  add_header_above(
+    examined_headers,
+    bold = FALSE,
+    color = "black",
+    font_size = 9,
+    line = FALSE,
+    extra_css = compact_header_css
+  ) %>%
+
+  # Migration characterizations
+  add_header_above(
+    migration_headers,
+    bold = FALSE,
+    color = "black",
+    font_size = 9,
+    line = FALSE,
+    extra_css = header_borders
+  ) %>%
+
+  # Predator species names
+  add_header_above(
+    combined_headers,
+    bold = TRUE,
+    italic = TRUE,
+    color = "black",
+    font_size = 10,
+    line = FALSE,
+    extra_css = header_borders
+  ) %>%
+
+  # Metric header formatting
+  row_spec(0, bold = TRUE, color = "black") %>%
+
+  # Alternating gray and white rows
+  row_spec(
+    1:nrow(combined_wide),
+    background = "white",
+    extra_css = "padding: 2px;"
+  ) %>%
+  row_spec(
+    seq(1, nrow(combined_wide), by = 2),
+    background = "#F2F2F2"
+  ) %>%
+
+  # Column formatting
+  column_spec(
+    1,
+    width = "3cm",
+    color = "black"
+  ) %>%
+  column_spec(
+    2:ncol(combined_wide),
+    width = "1.6cm",
+    color = "black",
+    extra_css = "white-space: nowrap;"
+  )
+
+# Vertical species separators
+if (length(separator_cols) > 0) {
+  combined_table <- combined_table %>%
+    column_spec(
+      separator_cols,
+      border_right = "1px solid #999999",
+      include_thead = TRUE
+    )
+}
+
+combined_table
+
+save_kable(
+  combined_table,
+  here::here("outputs", "combined_table.html")
+)
+```
+
