@@ -15,6 +15,7 @@ library(tidyr)
 library(knitr)
 library(kableExtra)
 library(viridis)
+library(ggpattern)
 ```
 
 # Data and cleaning
@@ -42,7 +43,7 @@ prey_order <- c("oncaeid", "corycaeid", "cyclopoid", "sapphrinid",
                 "cyclothone acclinidens", "vinciguerria lucetia", "scopelogadus bispinosus", "cyclothone", "fish", 
                 "squid",
                 "foraminifera", "radiolarian",
-                "crustacean", "larval crustacean", "nauplia",
+                "crustacean", "larval crustacean",
                 "eye", "egg", "photophore",
                 "unknown") ## ordering prey so similar taxa are next to each other
 
@@ -66,25 +67,43 @@ predator_counts <- total_diet %>%
   group_by(predator) %>%
   summarise(
     n_dissected = n_distinct(number, na.rm = TRUE),
-    n_empty = n_distinct(number[which(empty == "y")], na.rm = TRUE),
+    n_empty = n_distinct(
+      number[which(empty == "y")],
+      na.rm = TRUE
+    ),
     percent_empty = round(n_empty / n_dissected * 100, 2),
     .groups = "drop"
   ) %>%
-  select(-n_empty)
-
-predator_counts <- predator_counts %>%
   mutate(
+    n_non_empty = n_dissected - n_empty,
     migration_characterization = case_when(
-      predator %in% c("Diaphus pacificus", "Vinciguerria lucetia", "Diogenichthys laternatus") ~ "Upper Oxycline Migrator",
-      predator %in% c("Argyropelecus lychnus") ~ "Upper Oxycline Non-Migrator",
-      predator %in% c("Lampanyctus parvicauda") ~ "Oxycline Migrator",
-      predator %in% c("Scopelengys tristis", "Scopeloberyx malayanus") ~ "Lower Oxycline Non-Migrator",
-      predator %in% c("Scopelogadus bispinosus", "Idiacanthus antrostomus", "Bathylagoides nigrigenys") ~ "Lower Oxycline Migrator",
+      predator %in% c(
+        "Diaphus pacificus",
+        "Vinciguerria lucetia",
+        "Diogenichthys laternatus"
+      ) ~ "Upper Oxycline Migrator",
+
+      predator == "Argyropelecus lychnus" ~ 
+        "Upper Oxycline Non-Migrator",
+
+      predator == "Lampanyctus parvicauda" ~ 
+        "Oxycline Migrator",
+
+      predator %in% c(
+        "Scopelengys tristis",
+        "Scopeloberyx malayanus"
+      ) ~ "Lower Oxycline Non-Migrator",
+
+      predator %in% c(
+        "Scopelogadus bispinosus",
+        "Idiacanthus antrostomus",
+        "Bathylagoides nigrigenys"
+      ) ~ "Lower Oxycline Migrator"
     )
   )
 
 predator_table <- predator_counts %>%
-  select(predator, migration_characterization, n_dissected, percent_empty) %>%
+ select(predator, migration_characterization, n_dissected, percent_empty) %>%
   arrange(factor(predator, levels = predator_order)) %>%
   kable(
     format = "html",
@@ -333,33 +352,198 @@ percent_n <- prey_counts %>%
   ) %>%
   ungroup()
 
+## setting custom prey colors and patterns, will need to adjust according to final prey composition
+
+prey_colors <- c(
+  "oncaeid" = "#FFB6C1",
+  "corycaeid" = "#FFB6C1",
+  "cyclopoid" = "#FFB6C1",
+  "sapphrinid" = "#FFB6C1",
+  "pleuromamma" = "#FF83FA",
+  "candacia" = "#FF83FA",
+  "eucalanus" = "#FF83FA",
+  "calanoid" = "#FF83FA",
+  "harpacticoid" = "#FF3E96",
+  "copepod" = "#8B1C62",
+  "ostracod" = "#FF8C00",
+  "physocephalata" = "#CAFF70",
+  "hyperiid" = "#CAFF70",
+  "amphipod" = "#CAFF70",
+  "euphausia" = "#98F5FF",
+  "euphausiid" = "#98F5FF",
+  "sergestid" = "#008B8B",
+  "caridean" = "#00BFFF",
+  "penaid" = "#0000FF",
+  "shrimp" = "#27408B",
+  "hyalocylis striata" = "#DDA0DD",
+  "thecosome" = "#8B4789",
+  "carinariid" = "#7D26CD",
+  "chaetognath" = "#FF6A6A",
+  "larvacean" = "#FFE4E1",
+  "larvacean house" = "#FFE4E1",
+  "alciopid" = "#FFB90F",
+  "cyclothone acclinidens" = "#B4EEB4",
+  "cyclothone" = "#B4EEB4",
+  "vinciguerria lucetia" = "#698B22",
+  "scopelogadus bispinosus" = "#54FF9F",
+  "fish" = "#008B00",
+  "squid" = "#2F4F4F",
+  "foraminifera" = "#BF3EFF",
+  "radiolarian" = "#68228B",
+  "crustacean" = "#FF69B4",
+  "larval crustacean" = "#FF4500",
+  "eye" = "#FFFF00",
+  "egg" = "#9ACD32",
+  "photophore" = "#00688B",
+  "unknown" = "#C6E2FF"
+)
+
+prey_patterns <- c(
+  "oncaeid" = "circle",
+  "corycaeid" = "crosshatch",
+  "cyclopoid" = "none",
+  "sapphrinid" = "stripe",
+  "pleuromamma" = "stripe",
+  "candacia" = "crosshatch",
+  "eucalanus" = "circle",
+  "calanoid" = "none",
+  "harpacticoid" = "none",
+  "copepod" = "none",
+  "ostracod" = "none",
+  "physocephalata" = "stripe",
+  "hyperiid" = "crosshatch",
+  "amphipod" = "none",
+  "euphausia" = "stripe",
+  "euphausiid" = "none",
+  "sergestid" = "none",
+  "caridean" = "none",
+  "penaid" = "none",
+  "shrimp" = "none",
+  "hyalocylis striata" = "none",
+  "thecosome" = "none",
+  "carinariid" = "none",
+  "chaetognath" = "none",
+  "larvacean" = "none",
+  "larvacean house" = "stripe",
+  "alciopid" = "none",
+  "cyclothone acclinidens" = "stripe",
+  "cyclothone" = "none",
+  "vinciguerria lucetia" = "none",
+  "scopelogadus bispinosus" = "none",
+  "fish" = "none",
+  "squid" = "none",
+  "foraminifera" = "none",
+  "radiolarian" = "none",
+  "crustacean" = "none",
+  "larval crustacean" = "none",
+  "eye" = "none",
+  "egg" = "none",
+  "photophore" = "none",
+  "unknown" = "none"
+)
+
+nrow(percent_n)
+
+sum(percent_n$percentage == 0, na.rm = TRUE)
+
 percent_n_plot <- ggplot(
-  percent_n,
-  aes(x = predator, y = percentage, fill = prey_type)
+  percent_n %>%
+    filter(percentage > 0),
+  aes(
+    x = predator,
+    y = percentage,
+    fill = prey_type,
+    pattern = prey_type
+  )
 ) +
-  geom_col() +
+  geom_col_pattern(
+  color = "black",
+  linewidth = 0.1,
+  pattern_fill = "grey30",
+  pattern_colour = "grey30",
+  pattern_density = 0.20,
+  pattern_spacing = 0.02,
+  pattern_size = 0.1,
+  pattern_alpha = 0.4,
+  pattern_key_scale_factor = 0.7,
+  pattern_res = 72
+) +
+  scale_x_discrete(
+  labels = function(x) gsub(" ", "\n", x)
+) +
   scale_y_continuous(
     breaks = seq(0, 100, 20),
     expand = c(0, 0)
   ) +
   coord_cartesian(ylim = c(0, 100)) +
-  scale_fill_viridis_d(option = "turbo") +
-  labs(
-    x = "Predator Type",
-    y = "Prey Composition (%)",
-    fill = "Prey Type"
+  scale_fill_manual(
+    values = prey_colors,
+    na.value = "grey80"
   ) +
-  theme_classic()
-
+  scale_pattern_manual(
+    values = prey_patterns,
+    na.value = "none"
+  ) +
+  labs(
+    x = NULL,
+    y = "% Numerical Abundance (%N)",
+    fill = "Prey Type",
+    pattern = "Prey Type"
+  ) +
+  guides(
+    fill = guide_legend(ncol = 5,
+                        title.position = "left"),
+    pattern = guide_legend(ncol = 5,
+                           title.position = "left")
+  ) +
+  theme_classic() +
+  theme(
+    axis.text.x = element_text(
+      angle = 0,
+      hjust = 0.5,
+      vjust = 1,
+      face = "italic",
+      size = 6,
+      color = "black",
+      lineheight = 0.9
+    ),
+    axis.text.y = element_text(
+      size = 9,
+      color = "black"
+    ),
+    axis.title = element_text(
+      size = 9,
+      color = "black"
+    ),
+    aspect.ratio = 0.5,
+    legend.position = "bottom",
+    legend.title = element_text(
+      size = 9,
+      face = "plain",
+      color = "black"
+    ),
+    legend.text = element_text(
+      size = 6,
+      color = "black"
+    ),
+    legend.key.width = unit(0.35, "cm"),
+    legend.key.height = unit(0.25, "cm"),
+    legend.key.spacing.x = unit(0.08, "cm"),
+    legend.key.spacing.y = unit(0.01, "cm"),
+    legend.margin = margin(0, 0, 0, 0),
+    legend.box.spacing = unit(0.1, "cm"),
+  )
+    
 
 percent_n_plot
-
-
 ```
 
 # %FO table
 %FO = (num fish with prey type x)/(total fish with non empty stomachs) * 100
 ```{r}
+non_empty_counts <- predator_counts %>%
+  select(predator, n_non_empty)
+
 percent_fo <- total_diet %>%
   group_by(predator, number) %>%
   filter(!any(empty == "y", na.rm = TRUE)) %>%
@@ -401,46 +585,16 @@ fo_headers <- paste0(
   ],
   ")</span>"
 )
-
-fo_table <- percent_fo_wide %>%
-  kable(
-    format = "html",
-    col.names = c("Prey Type", fo_headers),
-    caption = '<span style="color: black;">Percentage Frequency of Occurrence (%FO)</span>',
-    escape = FALSE,
-    align = c("l", rep("c", ncol(percent_fo_wide) - 1)),
-    digits = 2
-  ) %>%
-  kable_styling(
-    bootstrap_options = NULL,
-    full_width = FALSE,
-    position = "center",
-    font_size = 10
-  ) %>%
-  row_spec(0, bold = TRUE, color = "black") %>%
-  row_spec(
-    1:nrow(percent_fo_wide),
-    extra_css = "padding: 2px; line-height: 1.1;"
-  ) %>%
-  row_spec(
-    seq(1, nrow(percent_fo_wide), by = 2),
-    background = "#F2F2F2"
-  ) %>%
-  column_spec(1, width = "4cm", color = "black") %>%
-  column_spec(2:ncol(percent_fo_wide), width = "2.5cm", color = "black")
-
-fo_table
-
-save_kable(
-  fo_table,
-  here::here("outputs", "fo_table.html")
-)
 ```
 
 #%N and %FO
 ```{r}
+migration_characterization <- predator_counts$migration_characterization[
+  match(predator_names, predator_counts$predator)
+]
+
 ## Combining %N and %FO
-combined_wide <- pred_prey_percent %>%
+combined_wide <- percent_n %>%
   select(predator, prey_type, N = percentage) %>%
   full_join(
     percent_fo %>%
@@ -502,7 +656,7 @@ make_header <- function(label, values) {
 
 # Header rows
 combined_headers <- make_header(" ", predator_names)
-migration_headers <- make_header(" ", migration_types)
+migration_headers <- make_header(" ", migration_characterization)
 examined_headers <- make_header("# Examined", n_examined)
 with_prey_headers <- make_header("# With Prey", n_with_prey)
 prey_count_headers <- make_header("# of Prey", n_prey)
@@ -643,3 +797,4 @@ save_kable(
 )
 ```
 
+# Statistics
